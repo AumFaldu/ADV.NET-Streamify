@@ -1,0 +1,99 @@
+﻿@model List<Streamify_Frontend.Models.Video>
+
+@{
+    ViewData["Title"] = "Liked Videos";
+    bool? isShortParam = false;
+
+    if (ViewContext.RouteData.Values["isShort"] is string routeVal && bool.TryParse(routeVal, out var routeBool))
+    {
+        isShortParam = routeBool;
+    }
+    else if (Context.Request.Query.TryGetValue("isShort", out var queryVal) && bool.TryParse(queryVal, out var queryBool))
+    {
+        isShortParam = queryBool;
+    }
+}
+<!-- Breadcrumb and Title -->
+<div>
+    <ol class="flex flex-wrap mr-12 bg-transparent rounded-lg sm:mr-16">
+        <li class="text-sm leading-normal">
+            <a class="text-white opacity-50" href="javascript:;">Pages</a>
+        </li>
+        <li class="text-sm pl-2 capitalize leading-normal text-white before:float-left before:pr-2 before:text-white before:content-['/']" aria-current="page">
+            @ViewData["Title"]
+        </li>
+    </ol>
+    <h6 class="mb-0 ml-12 font-bold text-white capitalize">@ViewData["Title"]</h6>
+</div>
+<!-- Tabs for Video / Shorts -->
+<div class="flex justify-between w-1/2 mx-auto my-6 text-2xl font-bold text-white">
+    <a asp-controller="Video" asp-action="LikedVideos" asp-route-isShort="false"
+       class="inline-block pb-1 mb-2 transition duration-300 @(isShortParam == true ? "text-black" : "text-white border-b-4 border-white")" style="text-decoration:none;">
+        Videos
+    </a>
+    <a asp-controller="Video" asp-action="LikedVideos" asp-route-isShort="true"
+       class="inline-block pb-1 mb-2 transition duration-300 @(isShortParam == true ? "text-white border-b-4 border-white" : "text-black")" style="text-decoration:none;">
+        Shorts
+    </a>
+</div>
+
+<!-- Search -->
+<div class="w-full flex justify-center mb-4">
+    <div class="w-1/2">
+        <div class="relative">
+            <input type="text" id="videoSearchInput"
+                   class="form-control"
+                   placeholder="Search @(isShortParam == true ? "Shorts" : "Video")..." />
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Area -->
+<div class="flex flex-wrap gap-8" id="videoList">
+        @if (Model != null && Model.Any(v => v.IsShort == isShortParam))
+        {
+            foreach (var video in Model)
+            {
+                if (isShortParam == video.IsShort)
+                {
+                <div class="video-card cursor-pointer w-full sm:w-1/2 md:w-1/3 lg:w-1/4 p-2" data-title="@video.Title.ToLower()">
+                    <div class="flex flex-col h-full bg-white rounded-xl shadow-md p-3">
+                            <a asp-controller="Video" asp-action="Watch" asp-route-id="@video.VideoId"
+                           class="block relative group">
+                            <div class="w-full aspect-square overflow-hidden rounded-xl shadow-md">
+                                <img src="@video.ThumbnailUrl"
+                                     alt="@video.Title"
+                                     class="w-full h-full object-cover group-hover:brightness-90 transition" style="height:250px;" />
+                            </div>
+                            </a>
+
+                            <a asp-controller="Video" asp-action="Watch" asp-route-id="@video.VideoId"
+                           class="mt-2 text-sm font-semibold text-gray-900 dark:text-white line-clamp-2 hover:underline flex-grow" style="text-decoration:none;color:black">
+                                @video.Title
+                            </a>
+                        </div>
+                    </div>
+                }
+            }
+        }
+        else
+        {
+            <p class="text-white">No @(isShortParam == true ? "shorts" : "videos") found.</p>
+        }
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $("#videoSearchInput").on("keyup", function () {
+                var query = $(this).val().toLowerCase();
+
+                $(".video-card").each(function () {
+                    var title = $(this).data("title");
+                    $(this).toggle(title.includes(query));
+                });
+            });
+        });
+    </script>
+}

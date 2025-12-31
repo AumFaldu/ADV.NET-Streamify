@@ -1,0 +1,104 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container mt-4">
+    <!-- Page Title -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="text-black">📊 Dashboard</h3>
+        <span class="text-muted">Welcome</span>
+    </div>
+
+    <!-- Cards Row -->
+    <div class="row g-4 mb-4">
+        <div class="col">
+            <div class="card text-white bg-primary shadow-sm rounded-3">
+                <div class="card-body">
+                    <h6 class="card-title">Total Users</h6>
+                    <h2 id="totalUsers"></h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card text-white bg-success shadow-sm rounded-3">
+                <div class="card-body">
+                    <h6 class="card-title">Total Likes</h6>
+                    <h2 id="totalLikes"></h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card text-white bg-warning shadow-sm rounded-3">
+                <div class="card-body">
+                    <h6 class="card-title">Total Comments</h6>
+                    <h2 id="totalComments"></h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card text-white bg-danger shadow-sm rounded-3">
+                <div class="card-body">
+                    <h6 class="card-title">Total Videos</h6>
+                    <h2 id="totalVideos"></h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row g-4 mb-4">
+        <div class="col">
+            <div class="card text-white bg-success shadow-sm rounded-3">
+                <div class="card-body">
+                    <h6 class="card-title">Likes</h6>
+                    <h2 id="Likes"></h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card text-white bg-warning shadow-sm rounded-3">
+                <div class="card-body">
+                    <h6 class="card-title">Comments</h6>
+                    <h2 id="Comments"></h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card text-white bg-danger shadow-sm rounded-3">
+                <div class="card-body">
+                    <h6 class="card-title">Videos</h6>
+                    <h2 id="Videos"></h2>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+    $(document).ready(function () {
+		console.log("Document is ready. Fetching dashboard data...");
+        $.ajax({
+            type: "GET",
+            url: "https://localhost:7073/api/Dashboard/GetDashboardData/@ViewBag.UserId",
+            success: function (data) {
+                console.log("API Response:", data);
+                $('#totalUsers').text(data.totalUsers);
+                $('#totalLikes').text(data.totalLikes);
+                $('#totalComments').text(data.totalComments);
+                $('#totalVideos').text(data.totalVideos);
+                $('#Likes').text(data.userLikes);
+                $('#Comments').text(data.userComments);
+                $('#Videos').text(data.userVideos);
+            },
+            error: function (xhr) {
+                console.error("Error loading dashboard data:", xhr);
+            }
+        });
+    });
+</script>
+
+

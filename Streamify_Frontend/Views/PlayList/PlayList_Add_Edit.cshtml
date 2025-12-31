@@ -1,0 +1,34 @@
+﻿@model Streamify_Frontend.Models.PlayList
+
+@{
+    ViewData["Title"] = Model.PlayListId == 0 ? "Add PlayList" : "Edit PlayList";
+}
+<a asp-action="MyPlayList" class="btn btn-secondary">
+    ← Back
+</a>
+<div class="max-w-xl mx-auto mt-10 bg-white shadow-md rounded-xl p-8">
+    <h2 class="text-2xl font-bold mb-6 text-gray-800">@ViewData["Title"]</h2>
+
+    <form asp-action="AddEdit" class="space-y-5" method="post">
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        <input type="hidden" asp-for="PlayListId" />
+        <input type="hidden" asp-for="UserId" />
+
+        <div>
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" type="text" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div>
+            <label asp-for="Description" class="form-label"></label>
+            <input asp-for="Description" type="text" class="form-control" />
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+        <div class="pt-4">
+            <button type="submit" class="w-full bg-cyan-500 py-2 px-4 rounded-md transition duration-150">
+                @((Model.PlayListId == 0) ? "Add" : "Update")
+            </button>
+        </div>
+    </form>
+</div>

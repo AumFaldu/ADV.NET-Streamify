@@ -1,0 +1,79 @@
+﻿@model List<PlayList>
+
+@{
+	ViewData["Title"] = "My PlayList";
+}
+<!-- Breadcrumb and Title -->
+<div>
+	<ol class="flex flex-wrap mr-12 bg-transparent rounded-lg sm:mr-16">
+		<li class="text-sm leading-normal">
+			<a class="text-white opacity-50" href="javascript:;">Pages</a>
+		</li>
+		<li class="text-sm pl-2 capitalize leading-normal text-white before:float-left before:pr-2 before:text-white before:content-['/']" aria-current="page">
+			@ViewData["Title"]
+		</li>
+	</ol>
+	<h6 class="mb-0 ml-12 font-bold text-white capitalize">@ViewData["Title"]</h6>
+</div>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+	<div class="flex justify-end items-end mb-6">
+		<a asp-controller="PlayList" asp-action="AddEdit"
+		   class="btn btn-success d-flex align-items-center gap-2 shadow-sm">
+			<i class="bi bi-plus"></i> Add PlayList
+		</a>
+	</div>
+	<!-- Search -->
+	<div class="w-full flex justify-center mb-4">
+		<div class="w-1/2">
+			<div class="relative">
+				<input type="text" id="playListSearchInput"
+					   class="form-control"
+					   placeholder="Search PlayList..." />
+			</div>
+		</div>
+	</div>
+	<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+		@foreach (var playList in Model)
+		{
+			<div class="playlist-card bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition duration-300" data-title="@playList.Title.ToLower()">
+				<div class="p-4">
+					<a asp-controller="PlayListWiseVideo" asp-action="MyPlayListWiseVideos" asp-route-id="@playList.PlayListId" style="text-decoration:none;"
+					   class="text-lg font-semibold text-gray-800 truncate">
+						@playList.Title
+					</a>
+					<p class="text-sm text-gray-500 mt-1">@playList.Description</p>
+					<div class="flex justify-between items-center mt-4">
+						<div class="flex gap-3">
+							<a asp-action="AddEdit" asp-route-id="@playList.PlayListId"
+							   class="btn btn-outline-warning"><i class="bi bi-pencil-square"></i> Edit</a>
+							<a asp-action="Delete" asp-route-id="@playList.PlayListId"
+							   onclick="return confirm('Are you sure you want to delete?');"
+							   class="btn btn-outline-danger"><i class="bi bi-trash"></i> Delete</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		}
+	</div>
+
+	@if (Model == null || !Model.Any())
+	{
+		<p class="mt-6 text-gray-500 text-center">No playlists found.</p>
+	}
+</div>
+@section Scripts {
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<script>
+		$(document).ready(function () {
+			$("#playListSearchInput").on("keyup", function () {
+				var query = $(this).val().toLowerCase();
+
+				$(".playlist-card").each(function () {
+					var title = $(this).data("title");
+					$(this).toggle(title.includes(query));
+				});
+			});
+		});
+	</script>
+}
+

@@ -1,0 +1,125 @@
+﻿@model List<User>
+@{
+    ViewData["Title"] = "User List";
+}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+
+<!-- Breadcrumb and Title -->
+<div>
+    <ol class="flex flex-wrap mr-12 bg-transparent rounded-lg sm:mr-16">
+        <li class="text-sm leading-normal">
+            <a class="text-white opacity-50" href="javascript:;">Pages</a>
+        </li>
+        <li class="text-sm pl-2 capitalize leading-normal text-white before:float-left before:pr-2 before:text-white before:content-['/']" aria-current="page">
+            @ViewData["Title"]
+        </li>
+    </ol>
+    <h6 class="mb-0 ml-12 font-bold text-white capitalize">@ViewData["Title"]</h6>
+</div>
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Users</h5>
+            <a asp-action="AddEdit" class="btn btn-success btn-sm">
+                <i class="bi bi-plus"></i> Add User
+            </a>
+        </div>
+        <div class="card-body">
+            <h5 class="text-danger">@TempData["Error"]</h5>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover table-bordered align-middle text-nowrap" id="userTable">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="text-center">UserName</th>
+                            <th class="text-center">Email</th>
+                            <th class="text-center">Password</th>
+                            <th class="text-center">Role</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.UserName</td>
+                                <td>@item.Email</td>
+								<td>@item.Password</td>
+                                <td>@item.Role</td>
+                                <td class="text-center">
+                                    <a asp-action="AddEdit" asp-route-id="@item.UserId" class="btn btn-outline-warning btn-sm">
+                                        <i class="bi bi-pencil-square"></i> Edit
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.UserId" class="btn btn-outline-danger btn-sm"
+                                       onclick='return confirm("Are you sure you want to delete this user?")'>
+                                        <i class="bi bi-trash"></i> Delete
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ✅ Backend Pagination Controls -->
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <div>
+                    Page @ViewBag.PageNumber of @(Math.Ceiling((double)ViewBag.TotalRecords / ViewBag.PageSize))
+                </div>
+                <div>
+                    <nav>
+                        <ul class="pagination mb-0">
+                            @if (ViewBag.PageNumber > 1)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-pageNumber="@(ViewBag.PageNumber - 1)"
+                                       asp-route-pageSize="@ViewBag.PageSize">Previous</a>
+                                </li>
+                            }
+
+                            @for (int i = 1; i <= Math.Ceiling((double)ViewBag.TotalRecords / ViewBag.PageSize); i++)
+                            {
+                                <li class="page-item @(i == ViewBag.PageNumber ? "active" : "")">
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-pageNumber="@i"
+                                       asp-route-pageSize="@ViewBag.PageSize">@i</a>
+                                </li>
+                            }
+
+                            @if ((ViewBag.PageNumber * ViewBag.PageSize) < ViewBag.TotalRecords)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-pageNumber="@(ViewBag.PageNumber + 1)"
+                                       asp-route-pageSize="@ViewBag.PageSize">Next</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JS Dependencies -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+
+<!-- ✅ Only keep responsive table (disable paging, searching, etc.) -->
+<script>
+    $(document).ready(function () {
+        $('#userTable').DataTable({
+            responsive: true,
+            paging: false,   // backend handles paging
+            searching: true, // you can enable later via API search
+            ordering: false,
+            info: true
+        });
+    });
+</script>

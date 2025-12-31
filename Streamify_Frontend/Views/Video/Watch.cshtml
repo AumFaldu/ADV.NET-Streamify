@@ -1,0 +1,117 @@
+﻿@model Streamify_Frontend.Models.Video
+@{
+    ViewData["Title"] = "Watch";
+}
+<button onclick="history.back()" class="btn btn-secondary">
+    ← Back
+</button>
+@if (TempData["Error"] != null)
+{
+    <div class="bg-red-500 text-white px-4 py-2 rounded mb-4">
+        @TempData["Error"]
+    </div>
+}
+<!-- Breadcrumb and Title -->
+<div>
+    <ol class="flex flex-wrap mr-12 bg-transparent rounded-lg sm:mr-16">
+        <li class="text-sm leading-normal">
+            <a class="text-white opacity-50" href="javascript:;">Pages</a>
+        </li>
+        <li class="text-sm pl-2 capitalize leading-normal text-white before:float-left before:pr-2 before:text-white before:content-['/']" aria-current="page">
+            @ViewData["Title"]
+        </li>
+    </ol>
+    <h6 class="mb-0 ml-12 font-bold text-white capitalize">@ViewData["Title"]</h6>
+</div>
+<div class="max-w-5xl mx-auto p-6 text-white">
+    <h2 class="text-3xl font-bold mb-4">@Model.Title</h2>
+
+    <div class="w-full max-w-4xl mx-auto mb-6">
+        <iframe width="875" height="492"
+                class="w-full rounded-xl"
+                src="@Model.VideoUrl"
+                title="@Model.Title"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                referrerpolicy="no-referrer-when-downgrade"
+                allowfullscreen>
+        </iframe>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="d-flex gap-3 mt-4 flex-wrap items-center">
+        <!-- Like Button -->
+        <button id="likeButton"
+                class="btn btn-primary d-flex align-items-center gap-2"
+                onclick="toggleLike(@Model.VideoId)">
+            <i id="likeIcon" class="fa @(ViewBag.HasUserLiked ? "fas" : "far") fa-thumbs-up"></i>
+            <span id="likeCount">@ViewBag.LikeCount</span>
+        </button>
+
+        <!-- Comment Button -->
+        <a class="btn btn-success" asp-controller="Comment" asp-action="Comment_List" asp-route-videoId="@Model.VideoId">
+            <i class="fas fa-comment"></i>
+            <span>Comments</span>
+        </a>
+
+        <!-- Add to Playlist Form with Select -->
+        <form method="post" asp-controller="PlayListWiseVideo" asp-action="Add" class="flex items-center gap-2">
+            <input type="hidden" name="VideoId" value="@Model.VideoId" />
+            <input type="hidden" name="UserId" value="@ViewBag.UserId" />
+            <select name="PlayListId" required class="form-select">
+                <option disabled selected>Select Playlist</option>
+                @if (ViewBag.PlayLists is List<Streamify_Frontend.Models.PlayList> playlists)
+                {
+                    @foreach (var playlist in playlists)
+                    {
+                        <option value="@playlist.PlayListId">@playlist.Title</option>
+                    }
+                }
+            </select>
+
+            <button type="submit" class="btn btn-warning d-flex align-items-center gap-2">
+                <i class="fas fa-plus"></i> Add
+            </button>
+        </form>
+    </div>
+
+    <!-- Upload Info -->
+    <div class="text-sm text-gray-400 mt-6">
+        Uploaded on @Model.Created?.ToString("dd MMM yyyy") by User ID: @Model.UserId
+    </div>
+
+    <p class="text-lg mt-4">
+        Watch this video to learn about @Model.Title and enhance your skills.
+    </p>
+</div>
+
+<!-- Like Script -->
+<script>
+    let hasLiked = @((ViewBag.HasUserLiked as bool?)?.ToString().ToLower() ?? "false");
+
+    async function toggleLike(videoId) {
+        const icon = document.getElementById("likeIcon");
+        const countSpan = document.getElementById("likeCount");
+
+        try {
+            let response;
+            if (hasLiked) {
+                response = await fetch(`/Video/Like_Remove?videoId=${videoId}`, { method: "POST" });
+            } else {
+                response = await fetch(`/Video/Like_Add?videoId=${videoId}`, { method: "POST" });
+            }
+
+            if (response.ok) {
+                const json = await response.json();
+                countSpan.textContent = json.count;
+                icon.classList.toggle("fas");
+                icon.classList.toggle("far");
+                hasLiked = !hasLiked;
+            } else {
+                alert("Failed to update like status.");
+            }
+        } catch (err) {
+            console.error("Like toggle error:", err);
+        }
+    }
+</script>
